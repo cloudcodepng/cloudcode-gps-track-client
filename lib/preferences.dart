@@ -3,7 +3,7 @@ import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_android/shared_preferences_android.dart';
-import 'package:traccar_client_sdk/traccar_client_sdk.dart';
+import 'package:cloudcode_gps_track_client_sdk/cloudcode_gps_track_client_sdk.dart';
 
 class Preferences {
   static Future<void>? _initFuture;

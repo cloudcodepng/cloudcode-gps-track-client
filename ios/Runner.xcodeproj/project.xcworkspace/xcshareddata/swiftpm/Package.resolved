@@ -122,8 +122,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/traccar/traccar-client-sdk.git",
       "state" : {
-        "revision" : "f2deee5c0f67de546e77b1d66716b8a1d19396f7",
-        "version" : "0.0.8"
+        "revision" : "dff70a6fd7e640309f7bb46dabd7fce94c583802",
+        "version" : "0.0.15"
       }
     }
   ],

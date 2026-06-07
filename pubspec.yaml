@@ -12,7 +12,11 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  traccar_client_sdk: ^0.0.14
+  cloudcode_gps_track_client_sdk:
+    git:
+      url: git@github.com:cloudcodepng/cloudcode-gps-track-client-sdk.git
+      ref: cloudcode/dev
+      path: flutter
   shared_preferences: ^2.5.5
   firebase_core: ^4.9.0
   firebase_messaging: ^16.2.2
