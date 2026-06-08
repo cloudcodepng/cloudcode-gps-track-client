@@ -79,6 +79,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               value: trackingEnabled,
               onChanged: (bool value) async {
                 if (await PasswordService.authenticate(context) && mounted) {
+                  /*
                   if (value) {
                     FirebaseCrashlytics.instance.log('tracking_toggle_start');
                     final started = await GeolocationService.tracker.start(Preferences.buildConfig());
@@ -96,6 +97,37 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                     FirebaseCrashlytics.instance.log('tracking_toggle_stop');
                     await GeolocationService.tracker.stop();
                     if (mounted) setState(() => trackingEnabled = false);
+                  }
+                  */
+                  if (value) {
+                    FirebaseCrashlytics.instance.log('tracking_toggle_start');
+
+                    try {
+                      await GeolocationService.tracker.start(Preferences.buildConfig());
+
+                      if (!mounted) return;
+
+                      setState(() => trackingEnabled = true);
+                    } catch (error) {
+                      if (!mounted) return;
+
+                      setState(() => trackingEnabled = false);
+
+                      messengerKey.currentState?.showSnackBar(
+                        SnackBar(
+                          content: Text('Failed to start tracking. Check location permissions. Error: $error'),
+                          duration: const Duration(seconds: 4),
+                        ),
+                      );
+                    }
+                  } else {
+                    FirebaseCrashlytics.instance.log('tracking_toggle_stop');
+
+                    try {
+                      await GeolocationService.tracker.stop();
+                    } finally {
+                      if (mounted) setState(() => trackingEnabled = false);
+                    }
                   }
                 }
               },
@@ -166,7 +198,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Traccar Client'),
+        title: const Text('CloudLink Client'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),

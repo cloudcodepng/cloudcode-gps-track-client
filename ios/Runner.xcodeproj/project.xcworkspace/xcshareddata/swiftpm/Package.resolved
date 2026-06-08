@@ -19,6 +19,15 @@
       }
     },
     {
+      "identity" : "cloudcode-gps-track-client-sdk",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/cloudcodepng/cloudcode-gps-track-client-sdk.git",
+      "state" : {
+        "branch" : "cloudcode/dev",
+        "revision" : "c7f6d3569088caa1573fbae501131bc8496e290d"
+      }
+    },
+    {
       "identity" : "firebase-ios-sdk",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/firebase/firebase-ios-sdk",
@@ -115,15 +124,6 @@
       "state" : {
         "revision" : "540318ecedd63d883069ae7f1ed811a2df00b6ac",
         "version" : "2.4.0"
-      }
-    },
-    {
-      "identity" : "traccar-client-sdk",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/traccar/traccar-client-sdk.git",
-      "state" : {
-        "revision" : "dff70a6fd7e640309f7bb46dabd7fce94c583802",
-        "version" : "0.0.15"
       }
     }
   ],

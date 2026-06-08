@@ -38,10 +38,10 @@ class Preferences {
     );
     if (instance.getString(id) == null) {
       await instance.setString(id, (Random().nextInt(90000000) + 10000000).toString());
-      await instance.setString(url, 'http://demo.traccar.org:5055');
-      await instance.setString(accuracy, 'medium');
-      await instance.setInt(interval, 300);
-      await instance.setInt(distance, 75);
+      await instance.setString(url, 'https://iot.cloudcode.com.pg/track');
+      await instance.setString(accuracy, 'highest');
+      await instance.setInt(interval, 5);
+      await instance.setInt(distance, 5);
       await instance.setBool(buffer, true);
       await instance.setBool(stopDetection, true);
     }
@@ -58,8 +58,8 @@ class Preferences {
           'low' => Accuracy.low,
           _ => Accuracy.medium,
         },
-        distanceMeters: instance.getInt(distance) ?? 75,
-        intervalSeconds: instance.getInt(interval) ?? 300,
+        distanceMeters: instance.getInt(distance) ?? 5,
+        intervalSeconds: instance.getInt(interval) ?? 5,
         angleDegrees: instance.getInt(angle) ?? 0,
         stopDetection: instance.getBool(stopDetection) ?? true,
       ),
