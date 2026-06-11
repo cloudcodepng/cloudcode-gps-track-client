@@ -3,10 +3,12 @@ allprojects {
         set("appCompatVersion", "1.7.1")
         set("playServicesLocationVersion", "21.3.0")
     }
+    /* 
     repositories {
         google()
         mavenCentral()
     }
+    */
 }
 
 val newBuildDir: Directory = rootProject.layout.buildDirectory.dir("../../build").get()

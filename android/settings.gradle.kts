@@ -11,7 +11,11 @@ pluginManagement {
 
     repositories {
         google()
+        mavenLocal()
         mavenCentral()
+        maven {
+            url = uri("https://storage.googleapis.com/download.flutter.io")
+        }
         gradlePluginPortal()
     }
 }
@@ -25,5 +29,15 @@ plugins {
     // END: FlutterFire Configuration
     id("org.jetbrains.kotlin.android") version "2.2.10" apply false
 }
-
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        mavenLocal()
+        google()
+        mavenCentral()
+        maven {
+            url = uri("https://storage.googleapis.com/download.flutter.io")
+        }
+    }
+}
 include(":app")

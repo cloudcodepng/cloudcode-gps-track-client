@@ -10,6 +10,7 @@ import 'geolocation_service.dart';
 import 'l10n/app_localizations.dart';
 import 'settings_screen.dart';
 import 'status_screen.dart';
+import 'permission_helper.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -64,7 +65,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(AppLocalizations.of(context)!.idLabel),
-              subtitle: Text(Preferences.instance.getString(Preferences.id) ?? ''),
+              subtitle: Text(
+                Preferences.instance.getString(Preferences.id) ?? '',
+              ),
             ),
             if (Platform.isAndroid) ...[
               Text(
@@ -99,7 +102,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                     if (mounted) setState(() => trackingEnabled = false);
                   }
                   */
-                  if (value) {
+                  /*if (value) {
                     FirebaseCrashlytics.instance.log('tracking_toggle_start');
 
                     try {
@@ -116,6 +119,52 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                       messengerKey.currentState?.showSnackBar(
                         SnackBar(
                           content: Text('Failed to start tracking. Check location permissions. Error: $error'),
+                          duration: const Duration(seconds: 4),
+                        ),
+                      );
+                    }
+                  }*/
+                  //suthzy, 12th June, 2026, check if location permission is enabled and start
+                  if (value) {
+                    FirebaseCrashlytics.instance.log('tracking_toggle_start');
+
+                    final allowed = await ensureTrackingPermissions(context);
+
+                    if (!allowed) {
+                      if (!mounted) return;
+
+                      setState(() => trackingEnabled = false);
+
+                      messengerKey.currentState?.showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Continuous tracking was not started because required permissions are missing.',
+                          ),
+                          duration: Duration(seconds: 4),
+                        ),
+                      );
+
+                      return;
+                    }
+
+                    try {
+                      await GeolocationService.tracker.start(
+                        Preferences.buildConfig(),
+                      );
+
+                      if (!mounted) return;
+
+                      setState(() => trackingEnabled = true);
+                    } catch (error) {
+                      if (!mounted) return;
+
+                      setState(() => trackingEnabled = false);
+
+                      messengerKey.currentState?.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Failed to start tracking. Error: $error',
+                          ),
                           duration: const Duration(seconds: 4),
                         ),
                       );
@@ -138,13 +187,48 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               children: [
                 FilledButton.tonal(
                   onPressed: () async {
-                    await GeolocationService.tracker.requestPosition(Preferences.buildConfig());
+                    final allowed = await ensureTrackingPermissions(context);
+
+                    if (!allowed) {
+                      if (!mounted) return;
+
+                      messengerKey.currentState?.showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Location request was not started because required permissions are missing.',
+                          ),
+                          duration: Duration(seconds: 4),
+                        ),
+                      );
+
+                      return;
+                    }
+
+                    try {
+                      await GeolocationService.tracker.requestPosition(
+                        Preferences.buildConfig(),
+                      );
+                    } catch (error) {
+                      if (!mounted) return;
+
+                      messengerKey.currentState?.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Failed to request location. Error: $error',
+                          ),
+                          duration: const Duration(seconds: 4),
+                        ),
+                      );
+                    }
                   },
                   child: Text(AppLocalizations.of(context)!.locationButton),
                 ),
                 FilledButton.tonal(
                   onPressed: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const StatusScreen()));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const StatusScreen()),
+                    );
                   },
                   child: Text(AppLocalizations.of(context)!.statusButton),
                 ),
@@ -171,7 +255,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(AppLocalizations.of(context)!.urlLabel),
-              subtitle: Text(Preferences.instance.getString(Preferences.url) ?? ''),
+              subtitle: Text(
+                Preferences.instance.getString(Preferences.url) ?? '',
+              ),
             ),
             const SizedBox(height: 8),
             OverflowBar(
@@ -179,8 +265,14 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               children: [
                 FilledButton.tonal(
                   onPressed: () async {
-                    if (await PasswordService.authenticate(context) && mounted) {
-                      await Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()));
+                    if (await PasswordService.authenticate(context) &&
+                        mounted) {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SettingsScreen(),
+                        ),
+                      );
                       setState(() {});
                     }
                   },
@@ -188,7 +280,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                 ),
               ],
             ),
-          ]
+          ],
         ),
       ),
     );
@@ -197,9 +289,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('CloudLink Client'),
-      ),
+      appBar: AppBar(title: const Text('CloudLink Client')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
